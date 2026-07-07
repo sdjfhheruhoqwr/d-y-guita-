@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bấm Dây Đầu Tiên — Học Guitar Từ Số 0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #201510;
+    --bg-soft: #2a1c14;
+    --panel: #34241a;
+    --wood-line: #4a3626;
+    --string: #ece2cf;
+    --string-dim: #cdbfa9;
+    --brass: #c9a227;
+    --brass-light: #e6c667;
+    --muted: #a89078;
+    --danger-fret: #8a4a3a;
+    --radius: 10px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--string);
+    font-family:'Source Sans 3', sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    margin:0 0 0.4em 0;
+    letter-spacing:0.2px;
+  }
+  .mono{font-family:'JetBrains Mono', monospace;}
+  a{color:var(--brass-light);}
+
+  /* ---------- Neck spine (background motif) ---------- */
+  .neck-spine{
+    position:fixed;
+    left:50%;
+    top:0;
+    bottom:0;
+    width:2px;
+    background:repeating-linear-gradient(
+      to bottom,
+      var(--wood-line) 0px, var(--wood-line) 1px, transparent 1px, transparent 100%
+    );
+    background-color:var(--wood-line);
+    opacity:0.35;
+    transform:translateX(-50%);
+    z-index:0;
+    pointer-events:none;
+  }
+  @media (max-width: 720px){ .neck-spine{ display:none; } }
+
+  .wrap{ position:relative; z-index:1; max-width:920px; margin:0 auto; padding:0 24px; }
+
+  /* ---------- Hero ---------- */
+  header.hero{
+    padding:96px 0 72px;
+    position:relative;
+    overflow:hidden;
+    border-bottom:1px solid var(--wood-line);
+  }
+  header.hero .wrap{ display:flex; gap:48px; align-items:center; flex-wrap:wrap; }
+  .hero-copy{ flex:1 1 380px; min-width:280px; }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.8rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--brass-light);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:26px; height:1px; background:var(--brass);
+  }
+  .hero-copy h1{ font-size:clamp(2.3rem, 5vw, 3.4rem); line-height:1.08; color:var(--string);}
+  .hero-copy h1 em{ font-style:normal; color:var(--brass-light); }
+  .hero-copy p{ font-size:1.08rem; color:var(--string-dim); max-width:46ch; margin-top:18px; }
+  .hero-cta{ margin-top:30px; display:flex; gap:14px; flex-wrap:wrap; }
+  .btn{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.85rem;
+    text-decoration:none;
+    padding:12px 20px;
+    border-radius:6px;
+    border:1px solid var(--brass);
+    color:var(--brass-light);
+    transition:background .2s ease, color .2s ease;
+    display:inline-block;
+  }
+  .btn.solid{ background:var(--brass); color:#211711; }
+  .btn:hover{ background:var(--brass); color:#211711; }
+
+  .hero-art{ flex:0 0 220px; }
+  .hero-art svg{ width:100%; height:auto; display:block; }
+
+  /* ---------- Fret sections ---------- */
+  section.fret{
+    padding:80px 0;
+    position:relative;
+    border-bottom:1px solid var(--wood-line);
+  }
+  section.fret:last-of-type{ border-bottom:none; }
+
+  .fret-marker{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    margin-bottom:28px;
+  }
+  .fret-num{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.85rem;
+    color:#1a120d;
+    background:var(--brass);
+    width:34px; height:34px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    flex:0 0 auto;
+  }
+  .fret-marker .fret-title{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.78rem;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  section.fret h2{ font-size:1.7rem; color:var(--string); margin-bottom:14px; }
+  section.fret > .wrap > p.lead{ color:var(--string-dim); max-width:62ch; font-size:1.02rem; margin-bottom:32px; }
+
+  /* ---------- Part parts grid ---------- */
+  .parts-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px,1fr));
+    gap:18px;
+  }
+  .part-card{
+    background:var(--panel);
+    border:1px solid var(--wood-line);
+    border-radius:var(--radius);
+    padding:20px 22px;
+  }
+  .part-card h3{ font-size:1.05rem; color:var(--brass-light); margin-bottom:6px;}
+  .part-card p{ color:var(--string-dim); font-size:0.94rem; margin:0; }
+
+  /* ---------- Posture columns ---------- */
+  .cols-2{ display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  @media (max-width:640px){ .cols-2{ grid-template-columns:1fr; } }
+  .step-card{
+    background:var(--bg-soft);
+    border-left:3px solid var(--brass);
+    padding:16px 20px;
+    border-radius:0 8px 8px 0;
+    margin-bottom:14px;
+  }
+  .step-card h3{ font-size:0.98rem; color:var(--string); margin-bottom:4px; }
+  .step-card p{ color:var(--string-dim); font-size:0.92rem; margin:0; }
+
+  /* ---------- Tuning table ---------- */
+  .tuning-row{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    padding:10px 0;
+    border-bottom:1px dashed var(--wood-line);
+  }
+  .tuning-row:last-child{ border-bottom:none; }
+  .string-num{
+    font-family:'JetBrains Mono', monospace;
+    color:var(--brass-light);
+    width:28px;
+    font-size:0.85rem;
+  }
+  .string-note{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    color:var(--string);
+    width:42px;
+    font-size:1rem;
+  }
+  .string-desc{ color:var(--string-dim); font-size:0.92rem; }
+  .string-bar{
+    flex:1;
+    height:2px;
+    background:linear-gradient(to right, var(--muted), transparent);
+    max-width:120px;
+    display:none;
+  }
+  @media(min-width:560px){ .string-bar{ display:block; } }
+
+  /* ---------- Chord diagrams ---------- */
+  .chord-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:24px;
+    margin-top:8px;
+  }
+  .chord-card{ text-align:center; }
+  .chord-card svg{ width:100%; max-width:140px; height:auto; }
+  .chord-name{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    color:var(--brass-light);
+    font-size:1.1rem;
+    margin-top:8px;
+  }
+  .chord-note{ color:var(--muted); font-size:0.82rem; margin-top:2px; }
+
+  /* ---------- Strum pattern ---------- */
+  .strum-line{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin:18px 0 6px;
+  }
+  .strum-beat{
+    font-family:'JetBrains Mono', monospace;
+    background:var(--bg-soft);
+    border:1px solid var(--wood-line);
+    border-radius:6px;
+    padding:10px 14px;
+    text-align:center;
+    min-width:44px;
+  }
+  .strum-beat .dir{ font-size:1.2rem; color:var(--brass-light); display:block; }
+  .strum-beat .beat-label{ font-size:0.65rem; color:var(--muted); }
+
+  /* ---------- Practice checklist ---------- */
+  .checklist{ list-style:none; padding:0; margin:0; }
+  .checklist li{
+    display:flex;
+    gap:12px;
+    padding:12px 0;
+    border-bottom:1px solid var(--wood-line);
+    color:var(--string-dim);
+  }
+  .checklist li:last-child{ border-bottom:none; }
+  .checklist .tick{
+    flex:0 0 auto;
+    color:var(--brass-light);
+    font-family:'JetBrains Mono', monospace;
+  }
+
+  footer{
+    padding:48px 0 60px;
+    text-align:center;
+    color:var(--muted);
+    font-size:0.88rem;
+  }
+  footer .eyebrow{ justify-content:center; }
+  footer .eyebrow::before{ display:none; }
+
+  .reveal{ opacity:0; transform:translateY(14px); transition:opacity .6s ease, transform .6s ease; }
+  .reveal.show{ opacity:1; transform:none; }
+  @media (prefers-reduced-motion: reduce){
+    .reveal{ opacity:1; transform:none; transition:none; }
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="neck-spine" aria-hidden="true"></div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-copy">
+      <div class="eyebrow">Ngăn số 0 — bắt đầu từ đây</div>
+      <h1>Bấm dây<br>đầu tiên<br><em>của bạn.</em></h1>
+      <p>Đây là lộ trình dành cho người chưa từng chạm vào cây guitar. Không cần biết nhạc lý, không cần đàn xịn — chỉ cần một cây đàn, mười ngón tay, và khoảng 15 phút mỗi ngày. Ta sẽ đi từng bước, giống như đi từng ngăn phím trên cần đàn: từ ngăn 0 (dây buông) lên dần.</p>
+      <div class="hero-cta">
+        <a href="#phan-1" class="btn solid">Bắt đầu học</a>
+        <a href="#hop-am" class="btn">Xem hợp âm ngay</a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 200 420" xmlns="http://www.w3.org/2000/svg">
+        <rect x="92" y="0" width="16" height="230" rx="3" fill="#2a1c14" stroke="#4a3626" stroke-width="1"/>
+        <!-- frets -->
+        <g stroke="#c9a227" stroke-width="2" opacity="0.85">
+          <line x1="88" y1="30" x2="112" y2="30"/>
+          <line x1="88" y1="60" x2="112" y2="60"/>
+          <line x1="88" y1="90" x2="112" y2="90"/>
+          <line x1="88" y1="120" x2="112" y2="120"/>
+          <line x1="88" y1="150" x2="112" y2="150"/>
+          <line x1="88" y1="180" x2="112" y2="180"/>
+          <line x1="88" y1="210" x2="112" y2="210"/>
+        </g>
+        <!-- strings -->
+        <g stroke="#ece2cf" stroke-width="1" opacity="0.9">
+          <line x1="94" y1="0" x2="94" y2="230"/>
+          <line x1="97.5" y1="0" x2="97.5" y2="230"/>
+          <line x1="101" y1="0" x2="101" y2="230"/>
+          <line x1="104.5" y1="0" x2="104.5" y2="230"/>
+          <line x1="108" y1="0" x2="108" y2="230"/>
+        </g>
+        <!-- body -->
+        <path d="M60 230 C30 250, 25 300, 55 330 C40 355, 45 400, 100 415 C155 400, 160 355, 145 330 C175 300, 170 250, 140 230 Z"
+          fill="#34241a" stroke="#4a3626" stroke-width="2"/>
+        <circle cx="100" cy="330" r="26" fill="#201510" stroke="#c9a227" stroke-width="2"/>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<section class="fret" id="phan-1">
+  <div class="wrap reveal">
+    <div class="fret-marker">
+      <div class="fret-num">1</div>
+      <div class="fret-title">Làm quen cây đàn</div>
+    </div>
+    <h2>Trước tiên, hiểu cây đàn của bạn</h2>
+    <p class="lead">Mỗi bộ phận trên cây guitar đều có nhiệm vụ riêng. Biết tên gọi giúp bạn làm theo hướng dẫn dễ dàng hơn về sau, ví dụ khi ai đó nói "bấm ngăn 2 dây 5".</p>
+    <div class="parts-grid">
+      <div class="part-card">
+        <h3>Đầu đàn</h3>
+        <p>Nơi gắn các khóa lên dây (ốc vặn), dùng để chỉnh cao độ từng dây.</p>
+      </div>
+      <div class="part-card">
+        <h3>Cần đàn</h3>
+        <p>Phần dài để tay trái di chuyển, chia thành các ô gọi là "ngăn phím".</p>
+      </div>
+      <div class="part-card">
+        <h3>Ngăn phím (fret)</h3>
+        <p>Các thanh kim loại chia cần đàn thành từng ô. Bấm vào ô để tạo ra nốt khác nhau.</p>
+      </div>
+      <div class="part-card">
+        <h3>Thân đàn</h3>
+        <p>Phần thùng rỗng khuếch đại âm thanh (với đàn thùng/acoustic).</p>
+      </div>
+      <div class="part-card">
+        <h3>Ngựa đàn</h3>
+        <p>Vị trí neo dây đàn phía dưới thân đàn, gần lỗ thoát âm.</p>
+      </div>
+      <div class="part-card">
+        <h3>Sáu dây đàn</h3>
+        <p>Đánh số từ dây 1 (mỏng nhất, trên cùng) đến dây 6 (dày nhất, dưới cùng).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="fret">
+  <div class="wrap reveal">
+    <div class="fret-marker">
+      <div class="fret-num">2</div>
+      <div class="fret-title">Tư thế và cách cầm đàn</div>
+    </div>
+    <h2>Ngồi đúng trước khi chơi đúng</h2>
+    <p class="lead">Tư thế thoải mái giúp bạn tập lâu hơn mà không mỏi, và giúp tay trái linh hoạt hơn khi bấm hợp âm.</p>
+    <div class="cols-2">
+      <div>
+        <div class="step-card">
+          <h3>Tư thế ngồi</h3>
+          <p>Ngồi thẳng lưng, đặt eo đàn lên đùi phải (hoặc đùi trái nếu chơi theo kiểu cổ điển), giữ cần đàn hơi chếch lên.</p>
+        </div>
+        <div class="step-card">
+          <h3>Tay phải (tay gảy)</h3>
+          <p>Đặt cẳng tay lên phần cong của thân đàn, thả lỏng cổ tay, không gồng vai.</p>
+        </div>
+      </div>
+      <div>
+        <div class="step-card">
+          <h3>Tay trái (tay bấm)</h3>
+          <p>Ngón cái tựa nhẹ sau cần đàn, các ngón còn lại bấm vuông góc với cần đàn, gần sát ngăn phím.</p>
+        </div>
+        <div class="step-card">
+          <h3>Lỗi thường gặp</h3>
+          <p>Bấm quá xa ngăn phím gây rè dây; gồng cứng cổ tay gây mỏi nhanh sau vài phút.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="fret">
+  <div class="wrap reveal">
+    <div class="fret-marker">
+      <div class="fret-num">3</div>
+      <div class="fret-title">Lên dây đàn</div>
+    </div>
+    <h2>Chỉnh 6 dây về đúng cao độ</h2>
+    <p class="lead">Chuẩn lên dây phổ biến nhất, tính từ dây dày nhất (dây 6) đến mỏng nhất (dây 1), là <strong class="mono">E-A-D-G-B-E</strong>. Có thể dùng app lên dây trên điện thoại để chỉnh chính xác.</p>
+    <div>
+      <div class="tuning-row">
+        <div class="string-num">D6</div>
+        <div class="string-note mono">E</div>
+        <div class="string-bar"></div>
+        <div class="string-desc">Dây dày nhất, âm trầm nhất</div>
+      </div>
+      <div class="tuning-row">
+        <div class="string-num">D5</div>
+        <div class="string-note mono">A</div>
+        <div class="string-bar"></div>
+        <div class="string-desc">Thường dùng làm dây chuẩn để so các dây khác</div>
+      </div>
+      <div class="tuning-row">
+        <div class="string-num">D4</div>
+        <div class="string-note mono">D</div>
+        <div class="string-bar"></div>
+        <div class="string-desc">Nằm giữa cần đàn</div>
+      </div>
+      <div class="tuning-row">
+        <div class="string-num">D3</div>
+        <div class="string-note mono">G</div>
+        <div class="string-bar"></div>
+        <div class="string-desc">Bắt đầu chuyển sang âm cao</div>
+      </div>
+      <div class="tuning-row">
+        <div class="string-num">D2</div>
+        <div class="string-note mono">B</div>
+        <div class="string-bar"></div>
+        <div class="string-desc">Dây mảnh, dễ bị chùng nếu đàn mới</div>
+      </div>
+      <div class="tuning-row">
+        <div class="string-num">D1</div>
+        <div class="string-note mono">E</div>
+        <div class="string-bar"></div>
+        <div class="string-desc">Dây mỏng nhất, âm cao nhất</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="fret" id="hop-am">
+  <div class="wrap reveal">
+    <div class="fret-marker">
+      <div class="fret-num">4</div>
+      <div class="fret-title">Hợp âm cơ bản</div>
+    </div>
+    <h2>5 hợp âm mở đầu tiên</h2>
+    <p class="lead">Đây là những hợp âm xuất hiện trong hầu hết các bài hát đơn giản. Chấm tròn là vị trí ngón tay bấm, số trong chấm là ngón tay gợi ý (1 = trỏ, 2 = giữa, 3 = áp út, 4 = út). Dây gạch "X" phía trên nghĩa là không gảy dây đó.</p>
+    <div class="chord-grid">
+
+      <div class="chord-card">
+        <svg viewBox="0 0 100 120"><g stroke="#a89078" stroke-width="1">
+          <line x1="15" y1="10" x2="85" y2="10"/><line x1="15" y1="10" x2="15" y2="90"/>
+          <line x1="29" y1="10" x2="29" y2="90"/><line x1="43" y1="10" x2="43" y2="90"/>
+          <line x1="57" y1="10" x2="57" y2="90"/><line x1="71" y1="10" x2="71" y2="90"/>
+          <line x1="85" y1="10" x2="85" y2="90"/>
+          <line x1="15" y1="30" x2="85" y2="30"/><line x1="15" y1="50" x2="85" y2="50"/>
+          <line x1="15" y1="70" x2="85" y2="70"/><line x1="15" y1="90" x2="85" y2="90"/></g>
+          <text x="15" y="6" font-size="9" fill="#c9a227" text-anchor="middle">O</text>
+          <text x="29" y="6" font-size="9" fill="#8a4a3a" text-anchor="middle">X</text>
+          <circle cx="43" cy="60" r="6" fill="#c9a227"/><text x="43" y="63" font-size="7" text-anchor="middle" fill="#211711">3</text>
+          <circle cx="57" cy="40" r="6" fill="#c9a227"/><text x="57" y="43" font-size="7" text-anchor="middle" fill="#211711">2</text>
+          <circle cx="71" cy="20" r="6" fill="#c9a227"/><text x="71" y="23" font-size="7" text-anchor="middle" fill="#211711">1</text>
+          <text x="85" y="6" font-size="9" fill="#c9a227" text-anchor="middle">O</text>
+        </svg>
+        <div class="chord-name">C</div>
+        <div class="chord-note">Vui, sáng — mở đầu nhiều bài pop</div>
+      </div>
+
+      <div class="chord-card">
+        <svg viewBox="0 0 100 120"><g stroke="#a89078" stroke-width="1">
+          <line x1="15" y1="10" x2="85" y2="10"/><line x1="15" y1="10" x2="15" y2="90"/>
+          <line x1="29" y1="10" x2="29" y2="90"/><line x1="43" y1="10" x2="43" y2="90"/>
+          <line x1="57" y1="10" x2="57" y2="90"/><line x1="71" y1="10" x2="71" y2="90"/>
+          <line x1="85" y1="10" x2="85" y2="90"/>
+          <line x1="15" y1="30" x2="85" y2="30"/><line x1="15" y1="50" x2="85" y2="50"/>
+          <line x1="15" y1="70" x2="85" y2="70"/><line x1="15" y1="90" x2="85" y2="90"/></g>
+          <circle cx="15" cy="40" r="6" fill="#c9a227"/><text x="15" y="43" font-size="7" text-anchor="middle" fill="#211711">2</text>
+          <text x="29" y="6" font-size="9" fill="#c9a227" text-anchor="middle">O</text>
+          <text x="43" y="6" font-size="9" fill="#c9a227" text-anchor="middle">O</text>
+          <text x="57" y="6" font-size="9" fill="#c9a227" text-anchor="middle">O</text>
+          <circle cx="71" cy="40" r="6" fill="#c9a227"/><text x="71" y="43" font-size="7" text-anchor="middle" fill="#211711">3</text>
+          <text x="85" y="6" font-size="9" fill="#c9a227" text-anchor="middle">O</text>
+        </svg>
+        <div class="chord-name">G</div>
+        <div class="chord-note">Ấm, chắc — hay đi cùng hợp âm C</div>
+      </div>
+
+      <div class="chord-card">
+        <svg viewBox="0 0 100 120"><g stroke="#a89078" stroke-width="1">
+          <line x1="15" y1="10" x2="85" y2="10"/><line x1="15" y1="10" x2="15" y2="90"/>
+          <line x1="29" y1="10" x2="29" y2="90"/><line x1="43" y1="10" x2="43" y2="90"/>
+          <line x1="57" y1="10" x2="57" y2="90"/><line x1="71" y1="10" x2="71" y2="90"/>
+          <line x1="85" y1="10" x2="85" y2="90"/>
+          <line x1="15" y1="30" x2="85" y2="30"/><line x1="15" y1="50" x2="85" y2="50"/>
+          <line x1="15" y1="70" x2="85" y2="70"/><line x1="15" y1="90" x2="85" y2="90"/></g>
+          <text x="15" y="6" font-size="9" fill="#8a4a3a" text-anchor="middle">X</text>
+          <text x="29" y="6" font-size="9" fill="#c9a227" text-anchor="middle">O</text>
+          <text x="43" y="6" font-size="9" fill="#c9a227" text-anchor="middle">O</text>
+          <circle cx="57" cy="20" r="6" fill="#c9a227"/><text x="57" y="23" font-size="7" text-anchor="middle" fill="#211711">2</text>
+          <circle cx="71" cy="40" r="6" fill="#c9a227"/><text x="71" y="43" font-size="7" text-anchor="middle" fill="#211711">3</text>
+          <circle cx="85" cy="40" r="6" fill="#c9a227"/><text x="85" y="43" font-size="7" text-anchor="middle" fill="#211711">4</text>
+        </svg>
+        <div class="chord-name">D</div>
+        <div class="chord-note">Sáng, gọn — dễ chuyển từ C</div>
+      </div>
+
+      <div class="chord-card">
+        <svg viewBox="0 0 100 120"><g stroke="#a89078" stroke-width="1">
+          <line x1="15" y1="10" x2="85" y2="10"/><line x1="15" y1="10" x2="15" y2="90"/>
+          <line x1="29" y1="10" x2="29" y2="90"/><line x1="43" y1="10" x2="43" y2="90"/>
+          <line x1="57" y1="10" x2="57" y2="90"/><line x1="71" y1="10" x2="71" y2="90"/>
+          <line x1="85" y1="10" x2="85" y2="90"/>
+          <line x1="15" y1="30" x2="85" y2="30"/><line x1="15" y1="50" x2="85" y2="50"/>
+          <line x1="15" y1="70" x2="85" y2="70"/><line x1="15" y1="90" x2="85" y2="90"/></g>
+          <text x="15" y="6" font-size="9" fill="#c9a227" text-anchor="middle">O</text>
+          <text x="29" y="6" font-size="9" fill="#c9a227" text-anchor="middle">O</text>
+          <text x="43" y="6" font-size="9" fill="#c9a227" text-anchor="middle">O</text>
+          <circle cx="57" cy="40" r="6" fill="#c9a227"/><text x="57" y="43" font-size="7" text-anchor="middle" fill="#211711">2</text>
+          <circle cx="71" cy="40" r="6" fill="#c9a227"/><text x="71" y="43" font-size="7" text-anchor="middle" fill="#211711">3</text>
+          <text x="85" y="6" font-size="9" fill="#c9a227" text-anchor="middle">O</text>
+        </svg>
+        <div class="chord-name">Em</div>
+        <div class="chord-note">Buồn nhẹ — chỉ 2 ngón, dễ nhất</div>
+      </div>
+
+      <div class="chord-card">
+        <svg viewBox="0 0 100 120"><g stroke="#a89078" stroke-width="1">
+          <line x1="15" y1="10" x2="85" y2="10"/><line x1="15" y1="10" x2="15" y2="90"/>
+          <line x1="29" y1="10" x2="29" y2="90"/><line x1="43" y1="10" x2="43" y2="90"/>
+          <line x1="57" y1="10" x2="57" y2="90"/><line x1="71" y1="10" x2="71" y2="90"/>
+          <line x1="85" y1="10" x2="85" y2="90"/>
+          <line x1="15" y1="30" x2="85" y2="30"/><line x1="15" y1="50" x2="85" y2="50"/>
+          <line x1="15" y1="70" x2="85" y2="70"/><line x1="15" y1="90" x2="85" y2="90"/></g>
+          <text x="15" y="6" font-size="9" fill="#8a4a3a" text-anchor="middle">X</text>
+          <text x="29" y="6" font-size="9" fill="#c9a227" text-anchor="middle">O</text>
+          <circle cx="43" cy="40" r="6" fill="#c9a227"/><text x="43" y="43" font-size="7" text-anchor="middle" fill="#211711">2</text>
+          <circle cx="57" cy="40" r="6" fill="#c9a227"/><text x="57" y="43" font-size="7" text-anchor="middle" fill="#211711">3</text>
+          <text x="71" y="6" font-size="9" fill="#c9a227" text-anchor="middle">O</text>
+          <text x="85" y="6" font-size="9" fill="#c9a227" text-anchor="middle">O</text>
+        </svg>
+        <div class="chord-name">Am</div>
+        <div class="chord-note">Trầm buồn — anh em với Em</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="fret">
+  <div class="wrap reveal">
+    <div class="fret-marker">
+      <div class="fret-num">5</div>
+      <div class="fret-title">Kỹ thuật gảy đệm</div>
+    </div>
+    <h2>Nhịp quạt chả cơ bản (Down-Up)</h2>
+    <p class="lead">Đây là mẫu strumming (quạt chả) phổ biến nhất, dùng được cho rất nhiều bài nhạc nhịp 4/4. Ký hiệu ↓ là quạt xuống, ↑ là quạt lên.</p>
+    <div class="strum-line">
+      <div class="strum-beat"><span class="dir">↓</span><span class="beat-label">1</span></div>
+      <div class="strum-beat"><span class="dir">↓</span><span class="beat-label">2</span></div>
+      <div class="strum-beat"><span class="dir">↑</span><span class="beat-label">2+</span></div>
+      <div class="strum-beat"><span class="dir">↑</span><span class="beat-label">3+</span></div>
+      <div class="strum-beat"><span class="dir">↓</span><span class="beat-label">4</span></div>
+      <div class="strum-beat"><span class="dir">↑</span><span class="beat-label">4+</span></div>
+    </div>
+    <p class="lead" style="margin-top:14px;">Tập đếm miệng theo nhịp "1 - 2 - và - và - 4 - và" thật chậm trước, sau đó mới ghép tay quạt, cuối cùng mới thêm hợp âm.</p>
+  </div>
+</section>
+
+<section class="fret">
+  <div class="wrap reveal">
+    <div class="fret-marker">
+      <div class="fret-num">6</div>
+      <div class="fret-title">Luyện tập mỗi ngày</div>
+    </div>
+    <h2>15 phút đầu tiên của bạn</h2>
+    <p class="lead">Không cần tập lâu, chỉ cần tập đều. Đây là danh sách nhỏ cho buổi tập đầu tiên:</p>
+    <ul class="checklist">
+      <li><span class="tick">✓</span> Lên dây đàn đúng chuẩn E-A-D-G-B-E trước khi tập.</li>
+      <li><span class="tick">✓</span> Bấm và giữ hợp âm Em trong 30 giây, kiểm tra từng dây có kêu rõ không.</li>
+      <li><span class="tick">✓</span> Chuyển qua lại giữa Em và Am, thật chậm, 10 lần.</li>
+      <li><span class="tick">✓</span> Tập nhịp quạt Down-Up trên dây buông, chưa cần bấm hợp âm.</li>
+      <li><span class="tick">✓</span> Ghép nhịp quạt với hợp âm C, chấp nhận việc bị vấp — đó là bình thường.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="eyebrow">Ngăn cuối — nhưng chỉ là khởi đầu</div>
+  <p>Cây guitar không đòi hỏi tài năng bẩm sinh, chỉ đòi hỏi những ngón tay chịu khó lặp lại mỗi ngày.</p>
+</footer>
+
+<script>
+  const els = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('show'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  els.forEach(el=>io.observe(el));
+</script>
+
+</body>
+</html>
